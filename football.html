@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TACTIX FM - Football Manager</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d0f;--panel:#161618;--card:#1e1e22;--border:#2a2a30;
+  --accent:#e63946;--accent2:#f4a261;--text:#e8e8ec;--muted:#7a7a8a;
+  --green:#2ecc71;--yellow:#f1c40f;--red:#e74c3c;--blue:#3498db;
+}
+body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;font-size:14px;overflow:hidden;height:100vh}
+#app{display:flex;height:100vh;width:100%}
+#sidebar{width:200px;min-width:200px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column}
+#logo{padding:20px 16px 16px;border-bottom:1px solid var(--border)}
+#logo h1{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:var(--accent);letter-spacing:1px}
+#logo p{font-size:11px;color:var(--muted);margin-top:2px}
+#nav{flex:1;padding:8px 0}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;padding:11px 16px;background:none;border:none;color:var(--muted);font-family:'Barlow',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;text-align:left;border-left:3px solid transparent}
+.nav-btn:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.nav-btn.active{color:var(--text);background:rgba(230,57,70,.08);border-left-color:var(--accent)}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+#sidebar-footer{padding:12px 16px;border-top:1px solid var(--border)}
+.club-badge{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;color:white;flex-shrink:0}
+.club-name{font-size:12px;font-weight:600;color:var(--text)}
+.club-money{font-size:11px;color:var(--green)}
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#topbar{background:var(--panel);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+#topbar h2{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;letter-spacing:.5px}
+.topbar-right{display:flex;gap:12px;align-items:center}
+.badge{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:6px 12px;font-size:12px;font-weight:600}
+.badge span{color:var(--muted);font-weight:400}
+#content{flex:1;overflow-y:auto;padding:20px}
+#content::-webkit-scrollbar{width:4px}
+#content::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.screen{display:none}
+.screen.active{display:block}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px}
+.card-title{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+.stat-num{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:700}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:4px}
+.btn{padding:9px 18px;border:none;border-radius:7px;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn-primary{background:var(--accent);color:white}
+.btn-primary:hover{background:#c9303b}
+.btn-secondary{background:var(--card);border:1px solid var(--border);color:var(--text)}
+.btn-secondary:hover{background:#252528}
+.btn-green{background:#1a6b3a;color:var(--green);border:1px solid #1e7d44}
+.btn-green:hover{background:#1e7d44}
+.btn-sm{padding:5px 12px;font-size:12px;border-radius:5px}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;text-align:left;padding:8px 12px;border-bottom:1px solid var(--border)}
+td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.04)}
+tr:hover td{background:rgba(255,255,255,.03)}
+tr.my-team td{color:var(--accent2)}
+.pos-badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600}
+.pos-GK{background:#1a3a6b;color:#5ba4f5}
+.pos-DEF{background:#1a4a2e;color:#4cd87a}
+.pos-MID{background:#4a3a1a;color:#f5c842}
+.pos-FWD{background:#4a1a1a;color:#f55a5a}
+.form-dot{display:inline-block;width:22px;height:22px;border-radius:50%;text-align:center;line-height:22px;font-size:11px;font-weight:700}
+.form-W{background:#1a4a2e;color:var(--green)}
+.form-D{background:#3a3a1a;color:var(--yellow)}
+.form-L{background:#4a1a1a;color:var(--red)}
+.formation-pitch{background:#1a3a2a;border:1px solid #2a4a3a;border-radius:10px;position:relative;overflow:hidden}
+.player-dot{position:absolute;transform:translate(-50%,-50%);cursor:pointer;z-index:2;display:flex;flex-direction:column;align-items:center}
+.pdot-inner{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;border:2px solid rgba(255,255,255,.3);transition:all .2s}
+.pdot-inner:hover{transform:scale(1.1)}
+.pdot-name{font-size:9px;color:var(--text);margin-top:3px;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.9);white-space:nowrap;max-width:55px;overflow:hidden;text-overflow:ellipsis}
+#match-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;align-items:center;justify-content:center}
+#match-modal.show{display:flex}
+#match-box{background:var(--card);border:1px solid var(--border);border-radius:14px;width:580px;max-height:85vh;overflow:hidden;display:flex;flex-direction:column}
+#match-header{padding:20px 24px;border-bottom:1px solid var(--border)}
+#match-score{display:flex;align-items:center;justify-content:center;gap:24px;margin:12px 0}
+.match-team-name{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;flex:1}
+.match-team-name.right{text-align:right}
+.score-display{font-family:'Barlow Condensed',sans-serif;font-size:52px;font-weight:700;color:var(--text);min-width:90px;text-align:center}
+#match-events{flex:1;overflow-y:auto;padding:12px 24px}
+#match-events::-webkit-scrollbar{width:3px}
+#match-events::-webkit-scrollbar-thumb{background:var(--border)}
+.event-item{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.event-min{font-size:12px;color:var(--muted);min-width:32px;font-family:'Barlow Condensed',sans-serif;font-weight:600}
+.event-icon{font-size:16px;width:24px;text-align:center}
+.event-text{font-size:13px}
+#match-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.slider-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.slider-row label{min-width:80px;font-size:13px;color:var(--muted)}
+.slider-row input[type=range]{flex:1;-webkit-appearance:none;height:4px;background:var(--border);border-radius:2px;outline:none}
+.slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);cursor:pointer}
+.slider-val{min-width:30px;text-align:right;font-size:13px;font-weight:600;color:var(--accent)}
+.next-match-card{background:linear-gradient(135deg,#1e1e22,#1a2a3a);border:1px solid var(--blue);border-radius:10px;padding:20px}
+.vs-row{display:flex;align-items:center;gap:16px;margin:12px 0}
+.vs-team{flex:1;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700}
+.vs-team.right{text-align:right}
+.vs-sep{font-size:20px;color:var(--muted)}
+.tab-row{display:flex;gap:4px;margin-bottom:16px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:4px}
+.tab-btn{flex:1;padding:8px;border:none;background:none;color:var(--muted);font-family:'Barlow',sans-serif;font-size:13px;font-weight:500;cursor:pointer;border-radius:6px;transition:all .15s}
+.tab-btn.active{background:var(--accent);color:white}
+.tab-btn:hover:not(.active){color:var(--text);background:rgba(255,255,255,.05)}
+.fixture-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.fix-home{text-align:right;flex:1;font-weight:600;font-size:14px}
+.fix-away{flex:1;font-weight:600;font-size:14px}
+.fix-score{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:4px 12px;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;min-width:52px;text-align:center}
+.fix-score.pending{color:var(--muted);font-size:13px}
+.league-pos{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;width:28px;text-align:center}
+select{background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:7px;font-family:'Barlow',sans-serif;font-size:13px;cursor:pointer;outline:none}
+input[type=text]{background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:7px;font-family:'Barlow',sans-serif;font-size:13px;outline:none}
+input[type=text]:focus{border-color:var(--accent)}
+.player-detail-panel{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px}
+.stat-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.stat-row-label{font-size:13px;color:var(--muted);min-width:70px}
+.stat-row-bar{flex:1;margin:0 12px;height:6px;background:var(--border);border-radius:3px}
+.stat-row-fill{height:6px;border-radius:3px}
+.stat-row-val{font-size:13px;font-weight:600;min-width:28px;text-align:right}
+.notification{position:fixed;bottom:20px;right:20px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 18px;font-size:13px;z-index:200;animation:slideIn .3s ease;max-width:280px;pointer-events:none}
+.notification.success{border-color:var(--green);color:var(--green)}
+.notification.error{border-color:var(--red);color:var(--red)}
+.notification.info{border-color:var(--blue);color:var(--blue)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="sidebar">
+    <div id="logo">
+      <h1>⚽ TACTIX FM</h1>
+      <p>Football Manager 2025</p>
+    </div>
+    <nav id="nav">
+      <button class="nav-btn active" onclick="showScreen('dashboard')" data-screen="dashboard"><span class="nav-icon">📊</span> Dashboard</button>
+      <button class="nav-btn" onclick="showScreen('squad')" data-screen="squad"><span class="nav-icon">👥</span> Squad</button>
+      <button class="nav-btn" onclick="showScreen('tactics')" data-screen="tactics"><span class="nav-icon">🎯</span> Tactics</button>
+      <button class="nav-btn" onclick="showScreen('transfers')" data-screen="transfers"><span class="nav-icon">💰</span> Transfers</button>
+      <button class="nav-btn" onclick="showScreen('matches')" data-screen="matches"><span class="nav-icon">⚽</span> Matches</button>
+      <button class="nav-btn" onclick="showScreen('league')" data-screen="league"><span class="nav-icon">🏆</span> League</button>
+      <button class="nav-btn" onclick="showScreen('club')" data-screen="club"><span class="nav-icon">🏟</span> Club</button>
+    </nav>
+    <div id="sidebar-footer">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="club-badge" id="club-badge">FC</div>
+        <div>
+          <div class="club-name" id="club-name-sidebar">My Club</div>
+          <div class="club-money" id="money-sidebar">€0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="topbar">
+      <h2 id="screen-title">DASHBOARD</h2>
+      <div class="topbar-right">
+        <div class="badge"><span>Week </span><span id="tb-week">1</span></div>
+        <div class="badge"><span>Season </span><span id="tb-season">2025</span></div>
+      </div>
+    </div>
+    <div id="content">
+
+      <!-- DASHBOARD -->
+      <div id="screen-dashboard" class="screen active">
+        <div class="grid-4" style="margin-bottom:16px">
+          <div class="stat-card"><div class="stat-num" id="dash-money" style="color:var(--green)">€5M</div><div class="stat-lbl">Balance</div></div>
+          <div class="stat-card"><div class="stat-num" id="dash-wins" style="color:var(--green)">0</div><div class="stat-lbl">Wins</div></div>
+          <div class="stat-card"><div class="stat-num" id="dash-draws" style="color:var(--yellow)">0</div><div class="stat-lbl">Draws</div></div>
+          <div class="stat-card"><div class="stat-num" id="dash-losses" style="color:var(--red)">0</div><div class="stat-lbl">Losses</div></div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="next-match-card">
+              <div class="card-title">Next Match</div>
+              <div class="vs-row">
+                <div class="vs-team" id="nm-home">-</div>
+                <div class="vs-sep">VS</div>
+                <div class="vs-team right" id="nm-away">-</div>
+              </div>
+              <div style="font-size:12px;color:var(--muted)" id="nm-info"></div>
+              <button class="btn btn-primary" style="margin-top:14px;width:100%" onclick="simulateNextMatch()">▶ Simulate Match</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Recent Results</div>
+            <div id="recent-results"><div style="color:var(--muted);font-size:13px">No matches played yet</div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-title">League Position</div>
+          <div style="display:flex;align-items:center;gap:20px">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:56px;font-weight:700;color:var(--accent)" id="dash-position">-</div>
+            <div>
+              <div id="dash-pts-info" style="font-size:14px;color:var(--muted)">Play matches to see your position</div>
+              <div id="dash-form" style="display:flex;gap:4px;margin-top:8px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SQUAD -->
+      <div id="screen-squad" class="screen">
+        <div class="grid-2" style="gap:20px">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <span style="color:var(--muted);font-size:13px" id="squad-count"></span>
+              <select id="pos-filter" onchange="renderSquad()">
+                <option value="ALL">All Positions</option>
+                <option value="GK">Goalkeeper</option>
+                <option value="DEF">Defenders</option>
+                <option value="MID">Midfielders</option>
+                <option value="FWD">Forwards</option>
+              </select>
+            </div>
+            <div class="card" style="padding:0">
+              <table>
+                <thead><tr><th>Player</th><th>Pos</th><th>Age</th><th>Rating</th></tr></thead>
+                <tbody id="squad-table"></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="player-detail-area">
+            <div style="color:var(--muted);font-size:13px;padding:20px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px">Click a player to see details</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TACTICS -->
+      <div id="screen-tactics" class="screen">
+        <div class="grid-2" style="gap:20px">
+          <div>
+            <div class="card" style="margin-bottom:16px">
+              <div class="card-title">Formation</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-sm" id="form-442" onclick="setFormation('4-4-2')">4-4-2</button>
+                <button class="btn btn-sm" id="form-433" onclick="setFormation('4-3-3')">4-3-3</button>
+                <button class="btn btn-sm" id="form-352" onclick="setFormation('3-5-2')">3-5-2</button>
+                <button class="btn btn-sm" id="form-451" onclick="setFormation('4-5-1')">4-5-1</button>
+                <button class="btn btn-sm" id="form-532" onclick="setFormation('5-3-2')">5-3-2</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Tactical Sliders</div>
+              <div class="slider-row"><label>Attack</label><input type="range" min="0" max="100" value="50" id="sl-attack" oninput="updateSlider('attack',this.value)"><span class="slider-val" id="sv-attack">50</span></div>
+              <div class="slider-row"><label>Defense</label><input type="range" min="0" max="100" value="50" id="sl-defense" oninput="updateSlider('defense',this.value)"><span class="slider-val" id="sv-defense">50</span></div>
+              <div class="slider-row"><label>Pressing</label><input type="range" min="0" max="100" value="50" id="sl-pressing" oninput="updateSlider('pressing',this.value)"><span class="slider-val" id="sv-pressing">50</span></div>
+              <div class="slider-row"><label>Tempo</label><input type="range" min="0" max="100" value="50" id="sl-tempo" oninput="updateSlider('tempo',this.value)"><span class="slider-val" id="sv-tempo">50</span></div>
+              <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="saveTactics()">Save Tactics</button>
+            </div>
+          </div>
+          <div>
+            <div class="card-title" style="margin-bottom:8px">Pitch Preview</div>
+            <div class="formation-pitch" id="pitch" style="height:420px">
+              <svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <rect x="0" y="0" width="100" height="100" fill="none" stroke="rgba(255,255,255,.08)" stroke-width=".5"/>
+                <line x1="0" y1="50" x2="100" y2="50" stroke="rgba(255,255,255,.08)" stroke-width=".5"/>
+                <circle cx="50" cy="50" r="15" fill="none" stroke="rgba(255,255,255,.08)" stroke-width=".5"/>
+                <circle cx="50" cy="50" r="1.5" fill="rgba(255,255,255,.2)"/>
+                <rect x="20" y="2" width="60" height="16" fill="none" stroke="rgba(255,255,255,.08)" stroke-width=".5"/>
+                <rect x="35" y="2" width="30" height="8" fill="none" stroke="rgba(255,255,255,.08)" stroke-width=".5"/>
+                <rect x="20" y="82" width="60" height="16" fill="none" stroke="rgba(255,255,255,.08)" stroke-width=".5"/>
+                <rect x="35" y="90" width="30" height="8" fill="none" stroke="rgba(255,255,255,.08)" stroke-width=".5"/>
+              </svg>
+              <div id="pitch-players" style="position:absolute;inset:0"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRANSFERS -->
+      <div id="screen-transfers" class="screen">
+        <div class="tab-row">
+          <button class="tab-btn active" onclick="switchTransferTab('buy')">Transfer Market</button>
+          <button class="tab-btn" onclick="switchTransferTab('sell')">Sell Players</button>
+        </div>
+        <div id="transfer-buy">
+          <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center">
+            <select id="market-pos-filter" onchange="renderMarket()">
+              <option value="ALL">All</option><option value="GK">GK</option><option value="DEF">DEF</option><option value="MID">MID</option><option value="FWD">FWD</option>
+            </select>
+            <input type="text" id="market-search" placeholder="Search player..." oninput="renderMarket()" style="flex:1">
+          </div>
+          <div class="card" style="padding:0">
+            <table>
+              <thead><tr><th>Player</th><th>Pos</th><th>Age</th><th>Rating</th><th>Value</th><th></th></tr></thead>
+              <tbody id="market-table"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="transfer-sell" style="display:none">
+          <div class="card" style="padding:0">
+            <table>
+              <thead><tr><th>Player</th><th>Pos</th><th>Age</th><th>Rating</th><th>Value</th><th></th></tr></thead>
+              <tbody id="sell-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MATCHES -->
+      <div id="screen-matches" class="screen">
+        <div class="grid-2" style="gap:20px">
+          <div>
+            <div class="card-title" style="margin-bottom:12px">Upcoming Fixtures</div>
+            <div id="fixtures-list"></div>
+          </div>
+          <div>
+            <div class="card-title" style="margin-bottom:12px">Match History</div>
+            <div id="history-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEAGUE -->
+      <div id="screen-league" class="screen">
+        <div class="card-title" style="margin-bottom:12px">League Table</div>
+        <div class="card" style="padding:0">
+          <table>
+            <thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead>
+            <tbody id="league-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CLUB -->
+      <div id="screen-club" class="screen">
+        <div class="grid-2" style="gap:20px">
+          <div>
+            <div class="card" style="margin-bottom:16px">
+              <div class="card-title">Stadium</div>
+              <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">
+                <div style="font-size:40px">🏟</div>
+                <div>
+                  <div style="font-size:18px;font-weight:600">Community Ground</div>
+                  <div style="color:var(--muted);font-size:13px">Level <span id="stadium-level">1</span> • Capacity <span id="stadium-cap">10,000</span></div>
+                </div>
+              </div>
+              <div style="margin-bottom:12px">
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Upgrade Progress</span><span style="color:var(--accent)" id="upgrade-cost-lbl"></span></div>
+                <div style="height:6px;background:var(--border);border-radius:3px"><div id="upgrade-bar" style="height:6px;background:var(--accent);border-radius:3px;width:30%"></div></div>
+              </div>
+              <button class="btn btn-primary" onclick="upgradeStadium()" id="upgrade-btn">Upgrade Stadium</button>
+            </div>
+            <div class="card">
+              <div class="card-title">Finances</div>
+              <div style="display:flex;flex-direction:column;gap:10px" id="finance-details"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Club Stats</div>
+            <div id="club-stats-content"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MATCH MODAL -->
+<div id="match-modal">
+  <div id="match-box">
+    <div id="match-header">
+      <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">League Match</div>
+      <div id="match-score">
+        <div class="match-team-name" id="ms-home">Home</div>
+        <div class="score-display" id="ms-score">0 - 0</div>
+        <div class="match-team-name right" id="ms-away">Away</div>
+      </div>
+    </div>
+    <div id="match-events"></div>
+    <div id="match-footer">
+      <button class="btn btn-secondary" onclick="closeMatch()">Close</button>
+      <button class="btn btn-primary" onclick="simulateNextMatch();closeMatch()" id="sim-next-btn">Simulate Next ▶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const NAMES_F=['Carlos','Luca','Marco','Diego','Ivan','Nikola','Stefan','Aleksa','Marko','Bogdan','Reyes','Pereira','Santos','Costa','Ferreira','Garcia','Lopez','Torres','Ramirez','Gomez','Bruno','Pedro','Rafael','Andre','Mateus'];
+const NAMES_L=['Silva','Costa','Ribeiro','Oliveira','Alves','Santos','Pereira','Ferreira','Carvalho','Martins','Rodriguez','Martinez','Gonzalez','Hernandez','Lopez','Garcia','Torres','Ramirez','Gomez','Diaz','Novak','Popovic','Jovic','Milic','Stanic'];
+const CLUB_NAMES=['Red Lions FC','Blue Knights','City United','Athletic CF','Sporting FC','Dynamo SC','FC Rovers','Metropolis','Titan FC','Galaxy XI','Storm United','Phoenix FC'];
+const POSITIONS=['GK','DEF','DEF','DEF','DEF','MID','MID','MID','MID','FWD','FWD'];
+
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function pick(arr){return arr[rnd(0,arr.length-1)]}
+function fmt(n){return '€'+new Intl.NumberFormat('en').format(Math.round(n))}
+
+function genPlayer(id,teamId,pos,ratingBase){
+  const r=ratingBase||rnd(55,85);
+  return{id,teamId,name:pick(NAMES_F)+' '+pick(NAMES_L),pos:pos||pick(['GK','DEF','DEF','MID','MID','FWD']),age:rnd(17,35),rating:r,
+    pace:rnd(Math.max(40,r-20),Math.min(99,r+15)),shooting:rnd(Math.max(40,r-20),Math.min(99,r+15)),
+    passing:rnd(Math.max(40,r-20),Math.min(99,r+15)),defense:rnd(Math.max(40,r-20),Math.min(99,r+15)),
+    stamina:rnd(Math.max(40,r-20),Math.min(99,r+15)),value:Math.round((r*r*200)+(r>75?500000:0))};
+}
+
+let G={
+  playerIdCounter:1,week:1,season:2025,
+  myTeam:{name:'My United',money:5000000,formation:'4-4-2',stadiumLevel:1,tactics:{attack:50,defense:50,pressing:50,tempo:50},stats:{wins:0,draws:0,losses:0,gf:0,ga:0},form:[]},
+  myPlayers:[],marketPlayers:[],aiTeams:[],schedule:[],results:[],leagueTable:{}
+};
+
+function initGame(){
+  G.myPlayers=[];
+  ['GK','DEF','DEF','DEF','DEF','MID','MID','MID','MID','FWD','FWD'].forEach(pos=>{G.myPlayers.push(genPlayer(G.playerIdCounter++,0,pos,rnd(65,80)))});
+  for(let i=0;i<7;i++){
+    const t={id:i+1,name:CLUB_NAMES[i],players:[],stats:{wins:0,draws:0,losses:0,gf:0,ga:0},points:0};
+    POSITIONS.forEach(pos=>{t.players.push(genPlayer(G.playerIdCounter++,t.id,pos,rnd(60,82)))});
+    G.aiTeams.push(t);
+  }
+  G.marketPlayers=[];
+  for(let i=0;i<40;i++) G.marketPlayers.push(genPlayer(G.playerIdCounter++,-1,null,rnd(55,90)));
+  initLeagueTable();generateSchedule();renderAll();
+}
+
+function initLeagueTable(){
+  G.leagueTable={};
+  G.leagueTable[0]={name:G.myTeam.name,pts:0,wins:0,draws:0,losses:0,gf:0,ga:0};
+  G.aiTeams.forEach(t=>{G.leagueTable[t.id]={name:t.name,pts:0,wins:0,draws:0,losses:0,gf:0,ga:0}});
+}
+
+function generateSchedule(){
+  G.schedule=[];
+  const teams=[{id:0,name:G.myTeam.name},...G.aiTeams.map(t=>({id:t.id,name:t.name}))];
+  for(let w=0;w<14;w++){
+    const s=[...teams];
+    for(let i=s.length-1;i>0;i--){const j=rnd(0,i);[s[i],s[j]]=[s[j],s[i]]}
+    for(let i=0;i<s.length;i+=2){
+      if(s[i+1]) G.schedule.push({week:w+1,homeId:s[i].id,homeName:s[i].name,awayId:s[i+1].id,awayName:s[i+1].name,played:false});
+    }
+  }
+}
+
+function teamStrength(teamId){
+  if(teamId===0){
+    const avg=G.myPlayers.reduce((s,p)=>s+p.rating,0)/G.myPlayers.length;
+    const t=G.myTeam.tactics;
+    return Math.min(99,Math.max(40,avg+(t.attack-50)*0.05+(t.pressing-50)*0.03));
+  }
+  const t=G.aiTeams.find(x=>x.id===teamId);
+  if(!t) return 70;
+  return Math.min(99,Math.max(40,t.players.reduce((s,p)=>s+p.rating,0)/t.players.length+rnd(-3,3)));
+}
+
+const EVENTS=[
+  {type:'goal',icon:'⚽',weight:8},{type:'shot',icon:'🎯',weight:15},{type:'miss',icon:'❌',weight:12},
+  {type:'save',icon:'🧤',weight:10},{type:'yellow',icon:'🟨',weight:5},{type:'red',icon:'🟥',weight:1},
+  {type:'foul',icon:'⚠️',weight:8},{type:'corner',icon:'🚩',weight:10},{type:'offside',icon:'🚫',weight:6}
+];
+
+function weightedEvent(){
+  const total=EVENTS.reduce((s,e)=>s+e.weight,0);let r=Math.random()*total;
+  for(const e of EVENTS){r-=e.weight;if(r<=0) return e}return EVENTS[0];
+}
+
+function simulateMatch(homeId,awayId,homeName,awayName){
+  const hStr=teamStrength(homeId),aStr=teamStrength(awayId);
+  const hAdv=hStr/(hStr+aStr);
+  const events=[];let hGoals=0,aGoals=0;
+  const hNames=(homeId===0?G.myPlayers:G.aiTeams.find(t=>t.id===homeId)?.players||[]).map(p=>p.name.split(' ')[0]);
+  const aNames=(awayId===0?G.myPlayers:G.aiTeams.find(t=>t.id===awayId)?.players||[]).map(p=>p.name.split(' ')[0]);
+  const mins=[...Array(rnd(8,18))].map(()=>rnd(1,90)).sort((a,b)=>a-b);
+  mins.forEach(min=>{
+    const isHome=Math.random()<(hAdv*0.6+0.2);
+    const team=isHome?homeName:awayName;
+    const pName=isHome?pick(hNames||['Player']):pick(aNames||['Player']);
+    const ev=weightedEvent();
+    if(ev.type==='goal'){
+      const prob=isHome?hAdv*1.2:(1-hAdv)*1.2;
+      if(Math.random()<Math.min(.7,prob)){isHome?hGoals++:aGoals++;events.push({min,icon:'⚽',text:`GOAL! ${pName} (${team})`});return;}
+    }
+    const texts={shot:`${pName} fires a shot!`,miss:`${pName} misses the target`,save:`Great save from the goalkeeper`,yellow:`${pName} receives a yellow card`,red:`${pName} is sent off!`,foul:`Foul by ${pName}`,corner:`Corner for ${team}`,offside:`${pName} caught offside`};
+    events.push({min,icon:ev.icon,text:texts[ev.type]||ev.type});
+  });
+  return{homeGoals:hGoals,awayGoals:aGoals,events};
+}
+
+function getNextMyMatch(){return G.schedule.find(m=>!m.played&&(m.homeId===0||m.awayId===0))}
+
+function simulateNextMatch(){
+  const match=getNextMyMatch();
+  if(!match){notify('No more fixtures!','info');return}
+  const res=simulateMatch(match.homeId,match.awayId,match.homeName,match.awayName);
+  match.played=true;match.scoreA=res.homeGoals;match.scoreB=res.awayGoals;
+  const isHome=match.homeId===0;
+  const myGoals=isHome?res.homeGoals:res.awayGoals;
+  const oppGoals=isHome?res.awayGoals:res.homeGoals;
+  const oppName=isHome?match.awayName:match.homeName;
+  if(myGoals>oppGoals){G.myTeam.stats.wins++;G.myTeam.form.push('W');G.myTeam.money+=1000+(G.myTeam.stadiumLevel*500);notify('Victory! +'+fmt(1000+G.myTeam.stadiumLevel*500),'success')}
+  else if(myGoals===oppGoals){G.myTeam.stats.draws++;G.myTeam.form.push('D');G.myTeam.money+=500;notify('Draw! +€500','info')}
+  else{G.myTeam.stats.losses++;G.myTeam.form.push('L');G.myTeam.money+=200;notify('Defeat. +€200','error')}
+  G.myTeam.stats.gf+=myGoals;G.myTeam.stats.ga+=oppGoals;
+  if(G.myTeam.form.length>5) G.myTeam.form=G.myTeam.form.slice(-5);
+  updateLeague(0,myGoals,oppGoals);
+  updateLeague(isHome?match.awayId:match.homeId,oppGoals,myGoals);
+  G.results.push({opp:oppName,myGoals,oppGoals,week:match.week});
+  G.schedule.filter(m=>m.week===match.week&&!m.played&&m.homeId!==0&&m.awayId!==0).forEach(m=>{
+    const r=simulateMatch(m.homeId,m.awayId,m.homeName,m.awayName);
+    m.played=true;m.scoreA=r.homeGoals;m.scoreB=r.awayGoals;
+    updateLeague(m.homeId,r.homeGoals,r.awayGoals);updateLeague(m.awayId,r.awayGoals,r.homeGoals);
+  });
+  G.week++;
+  showMatchModal(match,res,isHome);
+  renderAll();
+}
+
+function updateLeague(id,gf,ga){
+  const e=G.leagueTable[id];if(!e) return;
+  e.gf+=gf;e.ga+=ga;
+  if(gf>ga){e.wins++;e.pts+=3}else if(gf===ga){e.draws++;e.pts+=1}else{e.losses++}
+}
+
+function showMatchModal(match,res,isHome){
+  document.getElementById('ms-home').textContent=match.homeName;
+  document.getElementById('ms-away').textContent=match.awayName;
+  const sc=document.getElementById('ms-score');
+  sc.textContent=res.homeGoals+' - '+res.awayGoals;
+  const myG=isHome?res.homeGoals:res.awayGoals,oppG=isHome?res.awayGoals:res.homeGoals;
+  sc.style.color=myG>oppG?'var(--green)':myG===oppG?'var(--yellow)':'var(--red)';
+  const evEl=document.getElementById('match-events');evEl.innerHTML='';
+  res.events.forEach(ev=>{
+    const d=document.createElement('div');d.className='event-item';
+    d.innerHTML=`<span class="event-min">${ev.min}'</span><span class="event-icon">${ev.icon}</span><span class="event-text">${ev.text}</span>`;
+    evEl.appendChild(d);
+  });
+  document.getElementById('sim-next-btn').style.display=getNextMyMatch()?'inline-block':'none';
+  document.getElementById('match-modal').classList.add('show');
+}
+
+function closeMatch(){document.getElementById('match-modal').classList.remove('show')}
+
+function renderAll(){renderDashboard();renderSquad();renderMarket();renderSellTable();renderTactics();renderFixtures();renderLeague();renderClub();updateSidebar()}
+
+function updateSidebar(){
+  document.getElementById('club-name-sidebar').textContent=G.myTeam.name;
+  document.getElementById('money-sidebar').textContent=fmt(G.myTeam.money);
+  document.getElementById('club-badge').textContent=G.myTeam.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+  document.getElementById('tb-week').textContent=G.week;
+  document.getElementById('tb-season').textContent=G.season;
+}
+
+function renderDashboard(){
+  const t=G.myTeam;
+  document.getElementById('dash-money').textContent=fmt(t.money);
+  document.getElementById('dash-wins').textContent=t.stats.wins;
+  document.getElementById('dash-draws').textContent=t.stats.draws;
+  document.getElementById('dash-losses').textContent=t.stats.losses;
+  const nm=getNextMyMatch();
+  if(nm){document.getElementById('nm-home').textContent=nm.homeName;document.getElementById('nm-away').textContent=nm.awayName;document.getElementById('nm-info').textContent='Week '+nm.week+' • League';}
+  const rr=document.getElementById('recent-results');
+  if(G.results.length===0){rr.innerHTML='<div style="color:var(--muted);font-size:13px">No matches played yet</div>';return}
+  rr.innerHTML=G.results.slice(-5).reverse().map(r=>{
+    const w=r.myGoals>r.oppGoals,d=r.myGoals===r.oppGoals,cl=w?'form-W':d?'form-D':'form-L',rs=w?'W':d?'D':'L';
+    return`<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05)"><span class="form-dot ${cl}">${rs}</span><span style="flex:1;font-size:13px">${r.opp}</span><span style="font-size:14px;font-weight:600">${r.myGoals} - ${r.oppGoals}</span></div>`;
+  }).join('');
+  const sorted=getLeagueSorted(),pos=sorted.findIndex(e=>e.id===0)+1;
+  document.getElementById('dash-position').textContent=pos>0?pos:'?';
+  const myLg=G.leagueTable[0];
+  if(myLg) document.getElementById('dash-pts-info').textContent=myLg.pts+' pts • '+myLg.gf+'GF '+myLg.ga+'GA';
+  document.getElementById('dash-form').innerHTML=t.form.map(f=>`<span class="form-dot form-${f}">${f}</span>`).join('');
+}
+
+function renderSquad(){
+  const pos=document.getElementById('pos-filter').value;
+  const filtered=pos==='ALL'?G.myPlayers:G.myPlayers.filter(p=>p.pos===pos);
+  document.getElementById('squad-count').textContent=G.myPlayers.length+' players';
+  document.getElementById('squad-table').innerHTML=filtered.map(p=>{
+    const col=p.rating>=80?'var(--green)':p.rating>=70?'var(--yellow)':'var(--text)';
+    return`<tr onclick="showPlayerDetail(${p.id})" style="cursor:pointer"><td style="font-weight:500">${p.name}</td><td><span class="pos-badge pos-${p.pos}">${p.pos}</span></td><td style="color:var(--muted)">${p.age}</td><td style="color:${col};font-weight:700;font-family:'Barlow Condensed',sans-serif;font-size:16px">${p.rating}</td></tr>`;
+  }).join('');
+}
+
+function showPlayerDetail(id){
+  const p=G.myPlayers.find(x=>x.id===id);if(!p) return;
+  const stats=['pace','shooting','passing','defense','stamina'];
+  const colors=['var(--blue)','var(--accent)','var(--green)','var(--accent2)','var(--yellow)'];
+  const labels=['Pace','Shooting','Passing','Defense','Stamina'];
+  document.getElementById('player-detail-area').innerHTML=`
+    <div class="player-detail-panel">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+        <div style="width:50px;height:50px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px">${p.name.split(' ').map(w=>w[0]).join('')}</div>
+        <div><div style="font-size:18px;font-weight:700">${p.name}</div><div style="display:flex;gap:8px;margin-top:4px"><span class="pos-badge pos-${p.pos}">${p.pos}</span><span style="color:var(--muted);font-size:12px">Age ${p.age}</span></div></div>
+        <div style="margin-left:auto;font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:700;color:${p.rating>=80?'var(--green)':p.rating>=70?'var(--yellow)':'var(--text)'}">${p.rating}</div>
+      </div>
+      ${stats.map((s,i)=>`<div class="stat-row"><span class="stat-row-label">${labels[i]}</span><div class="stat-row-bar"><div class="stat-row-fill" style="width:${p[s]}%;background:${colors[i]}"></div></div><span class="stat-row-val">${p[s]}</span></div>`).join('')}
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:12px;color:var(--muted)">Market Value</div><div style="font-size:18px;font-weight:700;color:var(--green)">${fmt(p.value)}</div></div>
+        <button class="btn btn-secondary btn-sm" onclick="sellPlayer(${p.id})">List for Sale</button>
+      </div>
+    </div>`;
+}
+
+function renderMarket(){
+  const pos=document.getElementById('market-pos-filter').value;
+  const search=document.getElementById('market-search').value.toLowerCase();
+  let players=G.marketPlayers.filter(p=>!G.myPlayers.some(mp=>mp.id===p.id));
+  if(pos!=='ALL') players=players.filter(p=>p.pos===pos);
+  if(search) players=players.filter(p=>p.name.toLowerCase().includes(search));
+  document.getElementById('market-table').innerHTML=players.slice(0,20).map(p=>`
+    <tr><td style="font-weight:500">${p.name}</td><td><span class="pos-badge pos-${p.pos}">${p.pos}</span></td><td style="color:var(--muted)">${p.age}</td>
+    <td style="font-weight:700;font-family:'Barlow Condensed',sans-serif;font-size:16px;color:${p.rating>=80?'var(--green)':p.rating>=70?'var(--yellow)':'var(--text)'}">${p.rating}</td>
+    <td style="color:var(--green)">${fmt(p.value)}</td><td><button class="btn btn-green btn-sm" onclick="buyPlayer(${p.id})">Buy</button></td></tr>`).join('');
+}
+
+function renderSellTable(){
+  document.getElementById('sell-table').innerHTML=G.myPlayers.map(p=>`
+    <tr><td style="font-weight:500">${p.name}</td><td><span class="pos-badge pos-${p.pos}">${p.pos}</span></td><td style="color:var(--muted)">${p.age}</td>
+    <td style="font-weight:700;font-family:'Barlow Condensed',sans-serif;font-size:16px">${p.rating}</td>
+    <td style="color:var(--accent)">${fmt(p.value)}</td><td><button class="btn btn-secondary btn-sm" onclick="sellPlayer(${p.id})">Sell</button></td></tr>`).join('');
+}
+
+function buyPlayer(id){
+  const p=G.marketPlayers.find(x=>x.id===id);if(!p){notify('Player not available','error');return}
+  if(G.myTeam.money<p.value){notify('Not enough funds!','error');return}
+  G.myTeam.money-=p.value;p.teamId=0;G.myPlayers.push(p);
+  G.marketPlayers=G.marketPlayers.filter(x=>x.id!==id);
+  notify(p.name+' signed for '+fmt(p.value)+'!','success');renderAll();
+}
+
+function sellPlayer(id){
+  const p=G.myPlayers.find(x=>x.id===id);if(!p) return;
+  if(G.myPlayers.length<=11){notify('Cannot sell - need at least 11 players!','error');return}
+  G.myTeam.money+=Math.round(p.value*0.9);G.marketPlayers.push(p);
+  G.myPlayers=G.myPlayers.filter(x=>x.id!==id);
+  notify(p.name+' sold for '+fmt(p.value*0.9),'info');renderAll();
+}
+
+const FORMATIONS={
+  '4-4-2':[{pos:'GK',x:50,y:90},{pos:'DEF',x:15,y:72},{pos:'DEF',x:38,y:72},{pos:'DEF',x:62,y:72},{pos:'DEF',x:85,y:72},{pos:'MID',x:15,y:52},{pos:'MID',x:38,y:52},{pos:'MID',x:62,y:52},{pos:'MID',x:85,y:52},{pos:'FWD',x:35,y:25},{pos:'FWD',x:65,y:25}],
+  '4-3-3':[{pos:'GK',x:50,y:90},{pos:'DEF',x:15,y:72},{pos:'DEF',x:38,y:72},{pos:'DEF',x:62,y:72},{pos:'DEF',x:85,y:72},{pos:'MID',x:25,y:52},{pos:'MID',x:50,y:50},{pos:'MID',x:75,y:52},{pos:'FWD',x:20,y:20},{pos:'FWD',x:50,y:18},{pos:'FWD',x:80,y:20}],
+  '3-5-2':[{pos:'GK',x:50,y:90},{pos:'DEF',x:25,y:74},{pos:'DEF',x:50,y:74},{pos:'DEF',x:75,y:74},{pos:'MID',x:10,y:55},{pos:'MID',x:30,y:52},{pos:'MID',x:50,y:50},{pos:'MID',x:70,y:52},{pos:'MID',x:90,y:55},{pos:'FWD',x:35,y:22},{pos:'FWD',x:65,y:22}],
+  '4-5-1':[{pos:'GK',x:50,y:90},{pos:'DEF',x:15,y:73},{pos:'DEF',x:38,y:73},{pos:'DEF',x:62,y:73},{pos:'DEF',x:85,y:73},{pos:'MID',x:10,y:52},{pos:'MID',x:30,y:50},{pos:'MID',x:50,y:48},{pos:'MID',x:70,y:50},{pos:'MID',x:90,y:52},{pos:'FWD',x:50,y:18}],
+  '5-3-2':[{pos:'GK',x:50,y:90},{pos:'DEF',x:10,y:75},{pos:'DEF',x:28,y:73},{pos:'DEF',x:50,y:72},{pos:'DEF',x:72,y:73},{pos:'DEF',x:90,y:75},{pos:'MID',x:25,y:52},{pos:'MID',x:50,y:50},{pos:'MID',x:75,y:52},{pos:'FWD',x:35,y:22},{pos:'FWD',x:65,y:22}]
+};
+const POS_COLORS={GK:'#3b82f6',DEF:'#22c55e',MID:'#eab308',FWD:'#ef4444'};
+
+function renderTactics(){
+  ['4-4-2','4-3-3','3-5-2','4-5-1','5-3-2'].forEach(f=>{
+    const id='form-'+f.replace(/-/g,'');
+    const btn=document.getElementById(id);
+    if(btn) btn.className='btn btn-sm '+(G.myTeam.formation===f?'btn-primary':'btn-secondary');
+  });
+  const positions=FORMATIONS[G.myTeam.formation]||FORMATIONS['4-4-2'];
+  const sorted=[...G.myPlayers].sort((a,b)=>({GK:0,DEF:1,MID:2,FWD:3}[a.pos]||0)-({GK:0,DEF:1,MID:2,FWD:3}[b.pos]||0));
+  const pitch=document.getElementById('pitch-players');pitch.innerHTML='';
+  positions.forEach((slot,i)=>{
+    const player=sorted[i]||{name:'Empty',rating:'-',pos:slot.pos};
+    const div=document.createElement('div');div.className='player-dot';
+    div.style.left=slot.x+'%';div.style.top=slot.y+'%';
+    div.innerHTML=`<div class="pdot-inner" style="background:${POS_COLORS[slot.pos]||'#888'}22;border-color:${POS_COLORS[slot.pos]||'#888'}66">
+      <span style="font-size:13px;font-weight:700;color:${POS_COLORS[slot.pos]||'#eee'}">${player.rating}</span>
+      <span style="font-size:8px;color:rgba(255,255,255,.6)">${slot.pos}</span>
+    </div><div class="pdot-name">${player.name?(player.name.split(' ')[1]||player.name):''}</div>`;
+    pitch.appendChild(div);
+  });
+  const t=G.myTeam.tactics;
+  ['attack','defense','pressing','tempo'].forEach(s=>{
+    document.getElementById('sl-'+s).value=t[s];
+    document.getElementById('sv-'+s).textContent=t[s];
+  });
+}
+
+function setFormation(f){G.myTeam.formation=f;renderTactics();notify('Formation: '+f,'info')}
+function updateSlider(key,val){G.myTeam.tactics[key]=parseInt(val);document.getElementById('sv-'+key).textContent=val}
+function saveTactics(){notify('Tactics saved!','success')}
+
+function renderFixtures(){
+  const fix=G.schedule.filter(m=>(m.homeId===0||m.awayId===0)&&!m.played).slice(0,5);
+  const hist=G.schedule.filter(m=>(m.homeId===0||m.awayId===0)&&m.played).slice(-5).reverse();
+  document.getElementById('fixtures-list').innerHTML=fix.length?fix.map(m=>`
+    <div class="fixture-card"><div style="display:flex;align-items:center;gap:12px;flex:1">
+      <div class="fix-home">${m.homeName}</div><div class="fix-score pending">vs</div><div class="fix-away">${m.awayName}</div>
+    </div><button class="btn btn-primary btn-sm" style="margin-left:12px" onclick="simulateNextMatch()">Play</button></div>`).join(''):'<div style="color:var(--muted);font-size:13px;padding:16px">No upcoming fixtures</div>';
+  document.getElementById('history-list').innerHTML=hist.length?hist.map(m=>{
+    const isHome=m.homeId===0,myG=isHome?m.scoreA:m.scoreB,oppG=isHome?m.scoreB:m.scoreA,w=myG>oppG,d=myG===oppG;
+    return`<div class="fixture-card"><div style="display:flex;align-items:center;gap:12px;flex:1">
+      <div class="fix-home">${m.homeName}</div><div class="fix-score" style="color:${w?'var(--green)':d?'var(--yellow)':'var(--red)'}">${m.scoreA} - ${m.scoreB}</div><div class="fix-away">${m.awayName}</div>
+    </div></div>`;
+  }).join(''):'<div style="color:var(--muted);font-size:13px;padding:16px">No matches played</div>';
+}
+
+function getLeagueSorted(){
+  return Object.entries(G.leagueTable).map(([id,e])=>({id:parseInt(id),...e})).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga));
+}
+
+function renderLeague(){
+  document.getElementById('league-table').innerHTML=getLeagueSorted().map((e,i)=>`
+    <tr class="${e.id===0?'my-team':''}">
+      <td><span class="league-pos" style="color:${i<3?'var(--accent)':'var(--muted)'}">${i+1}</span></td>
+      <td style="font-weight:600">${e.name}${e.id===0?' ⭐':''}</td>
+      <td>${e.wins+e.draws+e.losses}</td><td style="color:var(--green)">${e.wins}</td><td style="color:var(--yellow)">${e.draws}</td><td style="color:var(--red)">${e.losses}</td>
+      <td>${e.gf}</td><td>${e.ga}</td><td style="color:${e.gf-e.ga>=0?'var(--green)':'var(--red)'}">${e.gf-e.ga>=0?'+':''}${e.gf-e.ga}</td>
+      <td style="font-weight:700;font-family:'Barlow Condensed',sans-serif;font-size:16px">${e.pts}</td>
+    </tr>`).join('');
+}
+
+function renderClub(){
+  const t=G.myTeam;const lvl=t.stadiumLevel;
+  const costs=[0,2000000,5000000,10000000];const caps=[10000,25000,50000,80000];const incomes=[500,1000,2000,3500];
+  const nextCost=lvl<4?costs[lvl]:null;
+  document.getElementById('stadium-level').textContent=lvl;
+  document.getElementById('stadium-cap').textContent=new Intl.NumberFormat().format(caps[lvl-1]);
+  const btn=document.getElementById('upgrade-btn');
+  if(nextCost){
+    document.getElementById('upgrade-cost-lbl').textContent=fmt(nextCost);
+    btn.textContent='Upgrade to Level '+(lvl+1)+' ('+fmt(nextCost)+')';btn.disabled=false;
+    document.getElementById('upgrade-bar').style.width=Math.min(100,(t.money/nextCost)*100)+'%';
+  } else {document.getElementById('upgrade-cost-lbl').textContent='Max Level';btn.textContent='Max Level Reached';btn.disabled=true;document.getElementById('upgrade-bar').style.width='100%';}
+  document.getElementById('finance-details').innerHTML=`
+    <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Balance</span><span style="color:var(--green);font-weight:600">${fmt(t.money)}</span></div>
+    <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Win Bonus</span><span>+€1,000</span></div>
+    <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Stadium Income/match</span><span>+€${incomes[lvl-1].toLocaleString()}</span></div>
+    <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Draw Bonus</span><span>+€500</span></div>
+    <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Loss Bonus</span><span>+€200</span></div>`;
+  const st=t.stats;
+  document.getElementById('club-stats-content').innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">Club Name</span><span style="font-weight:600">${t.name}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">Squad Size</span><span>${G.myPlayers.length} players</span></div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">Formation</span><span>${t.formation}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">Avg Rating</span><span style="color:var(--accent)">${G.myPlayers.length?Math.round(G.myPlayers.reduce((s,p)=>s+p.rating,0)/G.myPlayers.length):'-'}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">Goals Scored</span><span style="color:var(--green)">${st.gf}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">Goals Conceded</span><span style="color:var(--red)">${st.ga}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0"><span style="color:var(--muted)">Record</span><span>${st.wins}W ${st.draws}D ${st.losses}L</span></div>
+    </div>`;
+}
+
+function upgradeStadium(){
+  const costs=[0,2000000,5000000,10000000];const lvl=G.myTeam.stadiumLevel;
+  if(lvl>=4){notify('Max level!','info');return}
+  if(G.myTeam.money<costs[lvl]){notify('Not enough funds!','error');return}
+  G.myTeam.money-=costs[lvl];G.myTeam.stadiumLevel++;
+  notify('Stadium upgraded to level '+G.myTeam.stadiumLevel+'!','success');renderAll();
+}
+
+function switchTransferTab(tab){
+  document.getElementById('transfer-buy').style.display=tab==='buy'?'block':'none';
+  document.getElementById('transfer-sell').style.display=tab==='sell'?'block':'none';
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.className='tab-btn'+(i===(tab==='buy'?0:1)?' active':''));
+}
+
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));
+  const titles={dashboard:'Dashboard',squad:'Squad Management',tactics:'Tactics & Formation',transfers:'Transfer Market',matches:'Fixtures & Results',league:'League Table',club:'Club Management'};
+  document.getElementById('screen-title').textContent=(titles[name]||name).toUpperCase();
+}
+
+let notifTimeout;
+function notify(msg,type='info'){
+  const old=document.querySelector('.notification');if(old) old.remove();
+  const el=document.createElement('div');el.className='notification '+type;el.textContent=msg;
+  document.body.appendChild(el);clearTimeout(notifTimeout);notifTimeout=setTimeout(()=>el.remove(),3000);
+}
+
+initGame();
+</script>
+</body>
+</html>
